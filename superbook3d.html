@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SuperBook Tin Học 3D · Sách Giáo Khoa Tương Tác</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@500;700&family=Noto+Serif:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/superbook3d.css?v=27" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+
+  <!-- ================= 1. EDITORIAL 3D BOOKSHELF VIEW ================= -->
+  <section id="shelf-view" class="theme-day">
+    <canvas id="home-3d-canvas" aria-hidden="true"></canvas>
+    <div class="shelf-sunbeams" aria-hidden="true"></div>
+    <div class="shelf-dust" aria-hidden="true"></div>
+
+    <header class="shelf-top-bar">
+      <!-- Top-Left: Official NHP V2 Brand -->
+      <div class="nhp-home-brand">
+        <img src="assets/nhp_logo_transparent_512px.png" alt="Logo NHP" class="nhp-home-logo" />
+        <div>
+          <div class="nhp-home-title">NHP SuperBook <span>3D</span></div>
+          <div class="nhp-home-sub">Sách Giáo Khoa Tương Tác · Tiểu học</div>
+        </div>
+      </div>
+
+      <!-- Top-Center: Subject Group Filter -->
+      <nav class="shelf-filters" aria-label="Nhóm môn">
+        <button class="filter-btn" data-filter="all">TẤT CẢ</button>
+        <button class="filter-btn active" data-filter="tin">TIN HỌC</button>
+        <button class="filter-btn" data-filter="bat-buoc">BẮT BUỘC</button>
+        <button class="filter-btn" data-filter="tu-nhien">TỰ NHIÊN</button>
+        <button class="filter-btn" data-filter="xa-hoi">XÃ HỘI</button>
+      </nav>
+
+      <!-- Top-Right: Quick Search + Room Lighting Mode -->
+      <div class="shelf-top-right">
+        <div class="shelf-search-wrap">
+          <span>🔍</span>
+          <input type="text" id="shelf-search" placeholder="Tìm môn, Scratch, Bài 14..." autocomplete="off" />
+        </div>
+        <div class="shelf-theme-switch" role="group" aria-label="Ánh sáng phòng đọc">
+          <button class="theme-dot-btn active" data-theme="day" title="Ban ngày sáng tươi">☀️</button>
+          <button class="theme-dot-btn" data-theme="sunset" title="Hoàng hôn ấm áp">🌇</button>
+          <button class="theme-dot-btn" data-theme="night" title="Đèn đọc ban đêm">🌙</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="shelf-stage" aria-label="Kệ sách SuperBook">
+      <div class="home-3d-badges" aria-hidden="true">
+        <span class="home-chip">🧊 5 Bài học 3D tương tác</span>
+        <span class="home-chip">🎭 Rạp Hiệu ứng Bài 9</span>
+        <span class="home-chip">🧩 Phòng Scratch 3.0</span>
+        <span class="home-chip">📖 SGK Chuẩn siêu nét</span>
+      </div>
+      <div class="shelf-track-wrap" id="shelf-track-wrap">
+        <div class="shelf-track" id="shelf-track">
+          <!-- Spines & active front cover rendered once by main.js -->
+        </div>
+      </div>
+      <div class="wooden-ledge"></div>
+    </main>
+
+    <footer class="shelf-bottom">
+      <button class="shelf-arrow" id="btn-shelf-prev" aria-label="Sách trước">←</button>
+
+      <div class="shelf-caption">
+        <div style="display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;">
+          <h1 class="caption-title" id="caption-title">Tin học 4</h1>
+          <span class="caption-live-pill" id="caption-live-pill">● ĐANG MỞ 3D</span>
+        </div>
+        <div class="caption-sub" id="caption-sub">KẾT NỐI TRI THỨC / TIN HỌC</div>
+        <div class="caption-meta" id="caption-meta">4 BÀI 3D · PHÒNG SCRATCH 3.0 · GIỌNG ĐỌC MP3</div>
+        <div class="shelf-quick-actions" id="shelf-quick-actions">
+          <button class="btn-primary" id="btn-quick-open" style="padding:8px 18px; font-size:13px;">📖 Mở sách 3D ngay</button>
+          <button class="btn-ghost" id="btn-quick-scratch" style="padding:8px 16px; font-size:13px; border-color:#f59e0b; color:#b45309; background:rgba(255,251,235,0.9);">⚡ Mở thẳng Scratch 3.0</button>
+        </div>
+      </div>
+
+      <button class="shelf-arrow" id="btn-shelf-next" aria-label="Sách sau">→</button>
+
+      <div class="shelf-corner-left">© NHP SUPERBOOK 3D</div>
+      <div class="shelf-corner-right">KÉO · CUỘN · ← →</div>
+    </footer>
+  </section>
+
+  <!-- Book Info Modal -->
+  <div id="book-info-modal" class="modal-backdrop hidden">
+    <div class="glass-dialog">
+      <div class="dialog-head">
+        <h2 class="dialog-title" id="modal-book-title">Tin học 4 · Sách Sống Động 3D</h2>
+        <button class="btn-ghost" id="btn-close-info">← Kệ sách</button>
+      </div>
+      <div style="display:flex; gap:18px; align-items:flex-start; margin-bottom:16px;">
+        <img id="modal-book-cover" src="assets/pages/c4.png" alt="Bìa sách"
+             style="width:118px; border-radius:6px; box-shadow:0 8px 20px rgba(0,0,0,0.2);" />
+        <div style="font-size:13.5px; color:#3f4756; line-height:1.55;">
+          <p style="margin:0 0 10px;">
+            Phiên bản mẫu tương tác chuẩn <strong>WebGL + CSS3D</strong>: trang trái hiển thị <strong>trang SGK gốc</strong> kèm giọng đọc MP3 &amp; bài tập, trang phải dựng <strong>mô hình 3D tương tác</strong> trực tiếp trên mặt sách.
+          </p>
+          <ul style="padding-left:18px; margin:0; color:#20242c;">
+            <li><strong>Mục lục 3D:</strong> 3 bệ mô hình thu nhỏ</li>
+            <li><strong>Bài 1:</strong> Phần cứng &amp; Phần mềm (PC 3D)</li>
+            <li><strong>Bài 2:</strong> Ống kính &amp; App Chụp ảnh 3D</li>
+            <li><strong>Bài 8:</strong> Định dạng trang chiếu (Máy chiếu 3D)</li>
+          </ul>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn-primary" id="btn-enter-desk">Mở sách lên bàn học 3D →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 2. 3D DESK & READER VIEW ================= -->
+  <section id="reader-view" class="hidden">
+    <canvas id="stage"></canvas>
+    <div id="css-layer"></div>
+
+    <!-- Closed book prompt -->
+    <div id="cover-prompt" class="cover-prompt hidden">
+      <span>Chạm vào bìa sách để mở</span>
+      <button class="btn-primary" id="btn-open-cover">Mở sách</button>
+    </div>
+
+    <!-- Top-left Controls -->
+    <div id="hud-top-left" class="hud-top-left hidden">
+      <button class="glass-pill" id="btn-settings">⚙️ Tùy chỉnh</button>
+      <div class="glass-pill" id="pomodoro-pill" title="Đồng hồ học tập">⏱️ <span id="pomo-time">25:00</span></div>
+      <button class="glass-pill" id="btn-weather-toggle" title="Đổi thời tiết cửa sổ: Nắng ấm / Trời mưa">☀️ Nắng</button>
+    </div>
+
+    <!-- Top-right Live Status Card -->
+    <div id="hud-top-right" class="hud-top-right hidden">
+      <button class="glass-pill" id="btn-toggle-status">👁️ Ẩn thông báo</button>
+      <div class="status-card" id="status-card">
+        <div class="status-card-title" id="status-title">Mục lục 3D đã sẵn sàng</div>
+        <div class="status-card-body" id="status-body">Kéo chuột để xoay góc nhìn 3D, hoặc chọn một bài học ở trang trái / trên mô hình.</div>
+      </div>
+    </div>
+
+    <!-- Left TOC Drawer -->
+    <aside id="toc-drawer" class="toc-drawer" aria-label="Mục lục sách">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <strong style="font-size:15px;">Mục lục · Tin học 4</strong>
+        <button class="btn-ghost" id="btn-close-toc" style="padding:4px 10px;">✕</button>
+      </div>
+      <div id="toc-list"></div>
+    </aside>
+
+    <!-- Bottom HUD -->
+    <div id="hud-bottom" class="hud-bottom hidden">
+      <div class="model-controls" id="model-controls"></div>
+      <div class="nav-bar">
+        <button class="nav-icon-btn" id="btn-back-shelf" title="Về kệ sách">📚</button>
+        <button class="nav-icon-btn" id="btn-toc" title="Mục lục">☰</button>
+        <div class="nav-sep"></div>
+        <button class="nav-icon-btn" id="btn-prev" title="Trang trước">◀</button>
+        <div class="nav-label" id="nav-label"><span>Mục lục</span> Tin học 4</div>
+        <button class="nav-icon-btn" id="btn-next" title="Trang sau">▶</button>
+        <div class="nav-sep"></div>
+        <button class="nav-icon-btn" id="btn-cam-text" title="Phóng to trang chữ">📄</button>
+        <button class="nav-icon-btn" id="btn-cam-model" title="Phóng to mô hình 3D">🧊</button>
+        <button class="nav-icon-btn active" id="btn-cam-book" title="Xem cả cuốn sách">📖</button>
+        <div class="nav-sep"></div>
+        <button class="nav-icon-btn active" id="btn-sfx" title="Bật / tắt âm thanh">🔊</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Settings Dialog -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="glass-dialog">
+      <div class="dialog-head">
+        <h2 class="dialog-title">Tùy chỉnh bàn học</h2>
+        <button class="btn-ghost" id="btn-close-settings">Đóng</button>
+      </div>
+      <div class="setting-row">
+        <span>Tiến độ đọc</span>
+        <strong id="progress-readout">1 / 4 trang</strong>
+      </div>
+      <div class="setting-row">
+        <span>Đồng hồ học tập (Pomodoro)</span>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-ghost" id="btn-pomo-toggle">Bắt đầu</button>
+          <button class="btn-ghost" id="btn-pomo-reset">Đặt lại</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span>Âm thanh nền</span>
+        <select id="ambient-select" style="padding:6px 10px; border-radius:8px; border:1px solid #ccc; font-family:inherit;">
+          <option value="off">Tắt</option>
+          <option value="rain">Tiếng mưa nhẹ</option>
+          <option value="lofi">Hợp âm ấm áp</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span>🐾 Chế độ Chó &amp; Mèo</span>
+        <select id="pet-mode-select" style="padding:6px 10px; border-radius:8px; border:1px solid #ccc; font-family:inherit;">
+          <option value="play">Chạy chơi tự do quanh bàn</option>
+          <option value="calm">Ngồi ngoan khi giảng bài</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span>Hiệu ứng âm thanh (SFX)</span>
+        <label style="cursor:pointer;"><input type="checkbox" id="sfx-checkbox" checked /> Bật tiếng lật sách &amp; nút bấm</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scratch 3.0 Full-Screen Simulator Modal (Authentic 4-column IDE + Live 2D Walking Cat Stage) -->
+  <div id="scratch-studio-modal" class="modal-backdrop hidden">
+    <div class="scratch-modal-box scratch-full">
+      <div class="scratch-modal-head scratch-blue-bar">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <span class="sc-brand-badge">SCRATCH 3.0</span>
+          <strong style="font-size:15.5px; color:#fff;">Bài 14 · Phòng Lập Trình Trực Quan</strong>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <button class="sc-top-pill" id="sc-preset-square">⬜ Vuông</button>
+          <button class="sc-top-pill" id="sc-preset-tri">🔺 Tam giác</button>
+          <button class="sc-top-pill" id="sc-preset-star">⭐ Ngôi sao</button>
+          <button class="sc-top-pill" id="sc-preset-hex">🌸 Lục giác</button>
+          <button class="sc-top-pill" id="sc-preset-rainbow">🌈 Cầu vồng</button>
+          <button class="sc-top-pill" id="sc-voice-btn" title="Nói lệnh tiếng Việt để tự ghép khối">🎤 Nói lệnh</button>
+          <button class="sc-top-pill" id="sc-clear">🗑️ Xóa</button>
+          <button class="sc-top-pill sc-close-pill" id="sc-close">✕ Về Sách 3D</button>
+        </div>
+      </div>
+
+      <div class="scratch-modal-body scratch-4col">
+        <!-- Col 1: Category Sidebar -->
+        <div class="scratch-cats" id="sc-cat-rail">
+          <button class="sc-cat-btn active" data-cat="motion"><span class="sc-dot" style="background:#4c97ff;"></span><span>Chuyển động</span></button>
+          <button class="sc-cat-btn" data-cat="looks"><span class="sc-dot" style="background:#9966ff;"></span><span>Hiển thị</span></button>
+          <button class="sc-cat-btn" data-cat="sound"><span class="sc-dot" style="background:#cf63cf;"></span><span>Âm thanh</span></button>
+          <button class="sc-cat-btn" data-cat="control"><span class="sc-dot" style="background:#ffab19;"></span><span>Điều khiển</span></button>
+          <button class="sc-cat-btn" data-cat="pen"><span class="sc-dot" style="background:#0fbd8c;"></span><span>Bút vẽ</span></button>
+        </div>
+
+        <!-- Col 2: Block Palette -->
+        <div class="scratch-palette" id="sc-palette-list"></div>
+
+        <!-- Col 3: Dotted Coding Workspace -->
+        <div class="scratch-workspace">
+          <div class="scratch-col-title">Khu vực ghép chương trình (bấm số để chỉnh trực tiếp)</div>
+          <div class="sc-stack" id="sc-stack-list"></div>
+        </div>
+
+        <!-- Col 4: Authentic Live Scratch Stage, Sprite Picker & Missions -->
+        <div class="scratch-stage-col">
+          <div class="sc-stage-bar">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button class="sc-flag-btn" id="sc-stage-run" title="Chạy chương trình ngay trên Sân khấu">🚩 Chạy</button>
+              <button class="sc-stop-btn" id="sc-stage-stop" title="Dừng & Đặt lại">🛑 Dừng</button>
+              <button class="sc-speed-btn" id="sc-speed-btn" title="Đổi tốc độ chạy">🐇 1×</button>
+            </div>
+            <select id="sc-backdrop-select" class="sc-backdrop-sel" title="Đổi phông nền sân khấu">
+              <option value="grid">📐 Lưới tọa độ</option>
+              <option value="park">🌳 Công viên</option>
+              <option value="space">🌌 Vũ trụ</option>
+            </select>
+          </div>
+
+          <div class="sc-canvas-frame">
+            <canvas id="sc-2d-stage" width="440" height="330"></canvas>
+          </div>
+
+          <!-- Real Scratch Sprite Info Panel -->
+          <div class="sc-sprite-panel">
+            <div class="sc-sprite-row">
+              <span>Nhân vật <strong id="sc-sprite-name">Mèo Scratch</strong></span>
+              <span>x <b id="sc-info-x">0</b></span>
+              <span>y <b id="sc-info-y">0</b></span>
+            </div>
+            <div class="sc-sprite-row">
+              <span>Kích thước <b id="sc-info-size">100</b></span>
+              <span>Hướng <b id="sc-info-dir">90°</b></span>
+              <span id="sc-info-pen" style="color:#059669; font-weight:700;">Bút: Nhấc</span>
+            </div>
+          </div>
+
+          <!-- Sprite Picker (4 animated characters) -->
+          <div class="sc-picker-box">
+            <div class="sc-mini-head">Chọn nhân vật sân khấu</div>
+            <div class="sc-sprite-grid" id="sc-sprite-picker">
+              <button class="sc-sprite-card active" data-sprite="cat">🐱<span>Mèo</span></button>
+              <button class="sc-sprite-card" data-sprite="robot">🤖<span>Rô-bốt</span></button>
+              <button class="sc-sprite-card" data-sprite="dog">🐶<span>Cún vàng</span></button>
+              <button class="sc-sprite-card" data-sprite="rocket">🚀<span>Phi thuyền</span></button>
+            </div>
+          </div>
+
+          <!-- Interactive Auto-Graded Missions -->
+          <div class="sc-mission-box">
+            <div class="sc-mini-head" style="display:flex; justify-content:space-between;">
+              <span>🎯 Thử thách thực hành</span>
+              <span id="sc-mission-status" style="color:#059669;">Chọn 1 thử thách</span>
+            </div>
+            <div class="sc-mission-row" id="sc-mission-btns">
+              <button class="sc-mission-btn" data-mission="1">1. Vẽ Hình vuông</button>
+              <button class="sc-mission-btn" data-mission="2">2. Ăn Ngôi sao ★</button>
+              <button class="sc-mission-btn" data-mission="3">3. Vẽ Đa sắc 🌈</button>
+            </div>
+          </div>
+
+          <button class="btn-primary" id="sc-run-3d" style="width:100%; background:linear-gradient(135deg,#1f4e78,#0f766e); font-size:14px; padding:11px 16px; margin-top:auto;">
+            🧊 Đồng bộ &amp; Chạy trên Sách 3D!
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Timetable Modal (opens when clicking Corkboard on the wall) -->
+  <div id="timetable-modal" class="modal-backdrop hidden">
+    <div class="glass-dialog" style="width:min(760px,94vw); padding:22px 24px;">
+      <div class="dialog-head">
+        <div>
+          <h2 class="dialog-title" style="margin-bottom:2px;">📅 Thời Khóa Biểu · Lớp 4A</h2>
+          <div style="font-size:12px; color:#64748b;">Bấm vào bất kỳ ô môn học nào để tự chỉnh sửa (tự động lưu trên máy)</div>
+        </div>
+        <button class="btn-ghost" id="btn-close-timetable">✕ Đóng</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="tt-table" id="tt-table">
+          <thead>
+            <tr><th>Tiết</th><th>Thứ 2</th><th>Thứ 3</th><th>Thứ 4</th><th>Thứ 5</th><th>Thứ 6</th></tr>
+          </thead>
+          <tbody id="tt-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Handwritten Notebook Modal (opens when clicking 3D Notebook on desk) -->
+  <div id="notebook-modal" class="modal-backdrop hidden">
+    <div class="glass-dialog" style="width:min(720px,94vw); padding:18px 22px;">
+      <div class="dialog-head" style="margin-bottom:10px;">
+        <div>
+          <h2 class="dialog-title" style="margin-bottom:2px;">📓 Vở Ghi Chép Tin Học (Viết bút trực tiếp)</h2>
+          <div style="font-size:12px; color:#64748b;">Dùng chuột hoặc bút cảm ứng viết trực tiếp — nét chữ tự lưu và hiện lên cuốn vở 3D trên bàn!</div>
+        </div>
+        <button class="btn-ghost" id="btn-close-notebook">✕ Đóng</button>
+      </div>
+
+      <div class="nb-toolbar">
+        <button class="nb-pen-btn active" data-pen="#1d4ed8" title="Bút bi xanh">🖊️ Xanh</button>
+        <button class="nb-pen-btn" data-pen="#dc2626" title="Bút đỏ">🖊️ Đỏ</button>
+        <button class="nb-pen-btn" data-pen="#0f172a" title="Bút đen">🖊️ Đen</button>
+        <button class="nb-pen-btn" data-pen="#facc15" data-size="14" title="Bút dạ quang">🖍️ Dạ quang</button>
+        <button class="nb-pen-btn" data-pen="eraser" data-size="18" title="Cục tẩy">🧽 Tẩy</button>
+        <div style="flex:1;"></div>
+        <button class="btn-ghost" id="btn-nb-clear" style="padding:6px 12px; font-size:12px;">🗑️ Xóa trang</button>
+        <button class="btn-primary" id="btn-nb-save" style="padding:7px 16px; font-size:12.5px;">💾 Lưu lên vở 3D</button>
+      </div>
+
+      <div class="nb-canvas-wrap">
+        <canvas id="nb-draw-canvas" width="640" height="440"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/sb3d/main.js?v=58"></script>
+</body>
+</html>
